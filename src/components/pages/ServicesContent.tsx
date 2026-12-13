@@ -1,62 +1,63 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarHeart, Sparkles, Users, Palette, Music, ClipboardCheck, Check } from "lucide-react";
+import { Rocket, Users, Wrench, Megaphone, ClipboardCheck, FileText, Check } from "lucide-react";
 import { SiteLayout, PageHero } from "@/components/site/SiteLayout";
 import { Button } from "@/components/ui/button";
 
 const services = [
   {
-    icon: CalendarHeart,
-    title: "Weddings & celebrations",
-    body: "Full planning for ceremonies, receptions and multi-day celebrations.",
-    points: ["Venue sourcing", "Decor & styling", "Guest logistics", "Day-of coordination"],
-  },
-  {
-    icon: Sparkles,
-    title: "Brand experiences",
-    body: "Launches, pop-ups and activations built around a single memorable idea.",
-    points: ["Creative concept", "Set & fabrication", "Content capture", "Press moments"],
+    icon: Rocket,
+    title: "Product launches",
+    body: "Plan and execute product launches from concept to on-ground delivery, including setup, branding, production, and coordination.",
+    points: ["Concept to execution", "Setup & branding", "Production coordination", "On-ground operations"],
   },
   {
     icon: Users,
-    title: "Conferences & summits",
-    body: "Multi-track programmes with production crews that keep the clock honest.",
-    points: ["Run-of-show", "Stage & AV", "Speaker handling", "On-site crew"],
+    title: "Dealer events",
+    body: "Create and manage dealer meets, dealer-focused events, celebrations, and activations for brand networks.",
+    points: ["Dealer meets & conferences", "Network activations", "Event coordination", "Brand-aligned execution"],
   },
   {
-    icon: Palette,
-    title: "Design & styling",
-    body: "Art direction, florals, tablescapes and signage that hold together as one story.",
-    points: ["Mood boards", "Floral design", "Print & signage", "Lighting design"],
+    icon: Wrench,
+    title: "Event production",
+    body: "Handle physical event requirements including branding, fabrication, signage, displays, trophies, vinyls, and other production elements.",
+    points: ["Signage & vinyls", "Fabrication & displays", "Trophies & awards", "Branding materials"],
   },
   {
-    icon: Music,
-    title: "Entertainment & catering",
-    body: "Vetted performers, DJs and kitchens matched to your crowd and your budget.",
-    points: ["Artist booking", "Menu curation", "Bar programmes", "Tastings"],
+    icon: Megaphone,
+    title: "Brand activations",
+    body: "Support brands with promotional and experiential activations designed around their campaign or event objectives.",
+    points: ["Campaign-led activations", "Experiential setups", "Promotional events", "On-ground engagement"],
   },
   {
     icon: ClipboardCheck,
-    title: "On-the-day production",
-    body: "Already planned it yourself? We take over the last mile and run the day.",
-    points: ["Vendor wrangling", "Timeline control", "Crew briefing", "Teardown"],
+    title: "Event management",
+    body: "Manage the complete event process — planning, timelines, vendor coordination, logistics, production, setup, and on-ground execution.",
+    points: ["End-to-end planning", "Vendor coordination", "Timeline & logistics", "Setup & execution"],
+  },
+  {
+    icon: FileText,
+    title: "Marketing collaterals",
+    body: "Provide print-ready event and promotional materials such as leaflets, brochures, banners, and other branded collateral.",
+    points: ["Leaflets & brochures", "Banners & displays", "Print-ready artwork", "Branded collateral"],
   },
 ];
 
 const steps = [
-  { n: "01", title: "Discovery", body: "We learn the occasion, the guests, the budget and the non-negotiables." },
-  { n: "02", title: "Concept", body: "A design direction, a floor plan and a costed proposal you can react to." },
-  { n: "03", title: "Build", body: "Vendors booked, timelines locked, everything tracked in one place." },
-  { n: "04", title: "Event day", body: "Our crew runs the show while you enjoy it." },
+  { n: "01", title: "Understand", body: "Understand the brief, objective, audience, requirements, and scope." },
+  { n: "02", title: "Plan", body: "Develop the event plan, requirements, timeline, and execution approach." },
+  { n: "03", title: "Produce", body: "Coordinate vendors, branding, fabrication, print, and production requirements." },
+  { n: "04", title: "Execute", body: "Manage setup, coordination, logistics, and on-ground operations." },
+  { n: "05", title: "Deliver", body: "Ensure the event is executed smoothly from start to finish." },
 ];
 
 export default function Services() {
   return (
     <SiteLayout>
       <PageHero
-        title="Everything an event needs, under one roof"
-        description="Pick a full-service package or just the pieces you are missing. Either way, one team stays accountable from first call to teardown."
+        title="Everything an event needs, under one team"
+        description="From planning and production to coordination and on-ground execution — one team managing the complete process from brief to delivery."
       />
 
       <section className="mx-auto max-w-6xl px-5 py-20">
@@ -89,7 +90,7 @@ export default function Services() {
           <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
             How we work
           </h2>
-          <div className="mt-12 grid gap-8 md:grid-cols-4">
+          <div className="mt-12 grid gap-8 md:grid-cols-5">
             {steps.map((s) => (
               <div key={s.n}>
                 <span className="font-display text-4xl font-bold text-primary/30">{s.n}</span>
@@ -103,14 +104,13 @@ export default function Services() {
 
       <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-5 py-20 text-center">
         <h2 className="text-3xl font-bold tracking-tight text-foreground">
-          Not sure which package fits?
+          Not sure where to start?
         </h2>
         <p className="text-muted-foreground">
-          Send us the basics — date, headcount, rough budget — and we will tell you honestly
-          what is possible.
+          Share your event brief — we will scope it out and get back to you with a clear plan.
         </p>
         <Button asChild size="lg" className="rounded-full px-8">
-          <Link href="/contact">Request a proposal</Link>
+          <Link href="/contact">Share your brief</Link>
         </Button>
       </section>
     </SiteLayout>

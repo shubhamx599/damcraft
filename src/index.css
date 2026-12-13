@@ -47,16 +47,6 @@
     --confetti-4: 215 100% 65%;
     --confetti-5: 321 100% 71%;
     --confetti-6: 29 100% 63%;
-
-
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 240 30% 14%;
-    --sidebar-primary: 340 75% 58%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 96%;
-    --sidebar-accent-foreground: 240 30% 14%;
-    --sidebar-border: 0 0% 91%;
-    --sidebar-ring: 340 75% 58%;
   }
 
   .dark {
@@ -88,15 +78,6 @@
     --input: 240 15% 20%;
     --ring: 340 75% 58%;
 
-    --sidebar-background: 240 25% 8%;
-    --sidebar-foreground: 240 5% 85%;
-    --sidebar-primary: 340 75% 58%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 15% 14%;
-    --sidebar-accent-foreground: 240 5% 95%;
-    --sidebar-border: 240 15% 16%;
-    --sidebar-ring: 340 75% 58%;
-
     --confetti-1: 0 100% 76%;
     --confetti-2: 48 100% 70%;
     --confetti-3: 129 68% 73%;
@@ -111,18 +92,24 @@
     @apply border-border;
   }
 
-  html, body {
+  html,
+  body {
     overflow-x: hidden;
     max-width: 100%;
   }
 
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+    font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif;
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-bricolage), "Bricolage Grotesque", system-ui, sans-serif;
   }
 }
 
@@ -138,5 +125,3 @@
     display: none;
   }
 }
-
-

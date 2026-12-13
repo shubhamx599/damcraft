@@ -1,24 +1,27 @@
-import logoGlyph from "@/assets/logo-glyph.png";
+import Image from "next/image";
+import logoImg from "@/assets/logo.png";
 
 interface LogoProps {
   size?: "sm" | "md" | "lg";
   className?: string;
+  priority?: boolean;
 }
 
 const sizes = {
-  sm: { glyph: "w-7 h-7", text: "text-lg" },
-  md: { glyph: "w-9 h-9", text: "text-[22px]" },
-  lg: { glyph: "w-12 h-12", text: "text-2xl" },
+  sm: "h-7 w-auto",
+  md: "h-9 w-auto",
+  lg: "h-12 w-auto",
 };
 
-export function Logo({ size = "md", className = "" }: LogoProps) {
-  const s = sizes[size];
+export function Logo({ size = "md", className = "", priority = false }: LogoProps) {
   return (
-    <span className={`inline-flex items-center gap-0.5 ${className}`}>
-      <img src={logoGlyph.src} alt="" className={`${s.glyph} object-contain`} />
-      <span className={`font-display font-bold text-primary tracking-tight ${s.text}`}>
-        DAM Craft Events
-      </span>
+    <span className={`inline-flex items-center ${className}`}>
+      <Image
+        src={logoImg}
+        alt="DAM Craft Events"
+        priority={priority}
+        className={`block ${sizes[size]} translate-y-[1px] dark:invert`}
+      />
     </span>
   );
 }

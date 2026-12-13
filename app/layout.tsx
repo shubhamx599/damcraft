@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import { Providers } from "@/components/Providers";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "@/index.css";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-const SITE_NAME = "DAM Craft Events";
-const SITE_TITLE = "DAM Craft Events — Planning, Design & Production Studio";
-const SITE_DESCRIPTION =
-  "DAM Craft Events is a planning, design and production studio crafting weddings, brand launches and conferences across India. Explore our work.";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],

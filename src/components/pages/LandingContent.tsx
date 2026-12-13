@@ -1,150 +1,100 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { LANDING_DEFAULTS } from "@/lib/landing-defaults";
-import { Logo } from "@/components/Logo";
-import { FloatingNav } from "@/components/site/FloatingNav";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { LazyConfettiLayer } from "@/components/LazyConfettiLayer";
 import {
-  Puzzle,
   ArrowRight,
   Star,
-  BarChart2,
+  CheckCircle2,
+  ClipboardCheck,
+  Wrench,
+  MapPin,
+  Sparkles,
 } from "lucide-react";
+import { LANDING_DEFAULTS } from "@/lib/landing-defaults";
+import { SiteLayout } from "@/components/site/SiteLayout";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { LazyConfettiLayer } from "@/components/LazyConfettiLayer";
 
-import eventChill from "@/assets/event-chill-code-workshop.jpg";
-import eventHackathon from "@/assets/event-hackathon-ai.jpg";
-import eventJam from "@/assets/event-late-night-jam.jpg";
-import eventStartup from "@/assets/event-startup-weekend.jpg";
-import eventSummit from "@/assets/event-vibe-coding-summit.jpg";
-import avatarSarah from "@/assets/avatar-sarah.jpg";
+import siteHero from "@/assets/site-hero.jpg";
+import eventProductLaunch from "@/assets/event-product-launch.jpg";
+import eventBrandActivation from "@/assets/event-brand-activation.jpg";
+import eventDealerAwards from "@/assets/event-dealer-awards.jpg";
+import eventLaunchRoadshow from "@/assets/event-launch-roadshow.jpg";
+import eventCorporateAnnual from "@/assets/event-corporate-annual.jpg";
+
+import avatarRajesh from "@/assets/avatar-rajesh.jpg";
 import avatarMarcus from "@/assets/avatar-marcus.jpg";
 import avatarPriya from "@/assets/avatar-priya.jpg";
+import avatarKarthik from "@/assets/avatar-karthik.jpg";
+import avatarSneha from "@/assets/avatar-sneha.jpg";
 
-// Upcoming events featured on the landing page. Source of truth for both the
-// rendered cards and the Schema.org Event JSON-LD (rich results) below.
-const UPCOMING_EVENTS = [
-  { img: eventHackathon.src, title: "AI hackathon", tag: "Free", date: "Sat, Mar 28", city: "San Francisco", startDate: "2026-03-28" },
-  { img: eventChill.src, title: "Chill code workshop", tag: "Free", date: "Thu, Apr 3", city: "London", startDate: "2026-04-03" },
-  { img: eventStartup.src, title: "Startup weekend", tag: "$25", date: "Fri, Apr 11", city: "New York", startDate: "2026-04-11" },
-  { img: eventSummit.src, title: "Vibe coding summit", tag: "Free", date: "Sat, Apr 19", city: "Remote", startDate: "2026-04-19" },
-] as const;
+const DELIVERED_EVENTS: {
+  img: StaticImageData;
+  title: string;
+  category: string;
+  city: string;
+}[] = [
+  { img: eventDealerAwards, title: "Dealer meet & awards", category: "Dealer Event", city: "Hyderabad" },
+  { img: eventProductLaunch, title: "New model launch", category: "Product Launch", city: "Mumbai" },
+  { img: eventBrandActivation, title: "Regional brand activation", category: "Brand Activation", city: "Chennai" },
+  { img: siteHero, title: "National dealer conference", category: "Dealer Event", city: "Bengaluru" },
+];
 
-// Schema.org Event markup for the upcoming events section (rich results).
-const eventJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  itemListElement: UPCOMING_EVENTS.map((event, i) => ({
-    "@type": "ListItem",
-    position: i + 1,
-    item: {
-      "@type": "Event",
-      name: event.title,
-      startDate: event.startDate,
-      eventAttendanceMode: event.city === "Remote" ? "https://schema.org/OnlineEventAttendanceMode" : "https://schema.org/OfflineEventAttendanceMode",
-      eventStatus: "https://schema.org/EventScheduled",
-      location: event.city === "Remote"
-        ? { "@type": "VirtualLocation", url: "https://damcraftevents.com" }
-        : { "@type": "Place", name: event.city, address: event.city },
-      image: event.img,
-      offers: {
-        "@type": "Offer",
-        price: event.tag === "Free" ? "0" : event.tag.replace(/[^0-9.]/g, ""),
-        priceCurrency: "USD",
-        availability: "https://schema.org/InStock",
-      },
-      organizer: {
-        "@type": "Organization",
-        name: "DAM Craft Events",
-        url: "https://damcraftevents.com",
-      },
-    },
-  })),
+type BentoAccents = {
+  primary: string;
+  emerald: string;
+  amber: string;
+  violet: string;
 };
 
-// Feature illustration colors live here; titles/descriptions come from useLandingContent.
-const featureBg = [
-  "bg-[hsl(340,75%,95%)]",
-  "bg-[hsl(170,60%,92%)]",
-  "bg-[hsl(45,90%,92%)]",
-  "bg-[hsl(250,60%,94%)]",
-];
+const BENTO_ACCENTS: BentoAccents = {
+  primary: "hsl(340, 75%, 58%)",
+  emerald: "hsl(170, 60%, 40%)",
+  amber: "hsl(40, 85%, 45%)",
+  violet: "hsl(250, 60%, 58%)",
+};
 
-// Real avatar URLs
-const AVATAR_URLS = [
-  "https://i.pravatar.cc/150?img=1",
-  "https://i.pravatar.cc/150?img=5",
-  "https://i.pravatar.cc/150?img=8",
-  "https://i.pravatar.cc/150?img=9",
-  "https://i.pravatar.cc/150?img=12",
-  "https://i.pravatar.cc/150?img=16",
-];
+const BENTO_BACKGROUNDS = [
+  "bg-[hsl(340,75%,95%)] dark:bg-[hsl(340,30%,15%)]",
+  "bg-[hsl(170,60%,92%)] dark:bg-[hsl(170,30%,14%)]",
+  "bg-[hsl(45,90%,92%)] dark:bg-[hsl(45,30%,14%)]",
+  "bg-[hsl(250,60%,94%)] dark:bg-[hsl(250,30%,16%)]",
+] as const;
 
-// Logo URLs from CDN
-const LOGO_URLS = [
-  { src: "https://cdn.jsdelivr.net/gh/gilbarbara/logos@main/logos/slack-icon.svg", name: "Slack" },
-  { src: "https://cdn.jsdelivr.net/gh/gilbarbara/logos@main/logos/zoom-icon.svg", name: "Zoom" },
-  { src: "https://cdn.jsdelivr.net/gh/gilbarbara/logos@main/logos/hubspot.svg", name: "HubSpot" },
-  { src: "https://cdn.jsdelivr.net/gh/gilbarbara/logos@main/logos/mailchimp-freddie.svg", name: "Mailchimp" },
-  { src: "https://cdn.jsdelivr.net/gh/gilbarbara/logos@main/logos/google-calendar.svg", name: "Calendar" },
-  { src: "https://cdn.jsdelivr.net/gh/gilbarbara/logos@main/logos/stripe.svg", name: "Stripe" },
-];
-
-type BentoAccents = { integrationCircle: string; attendeeBorder: string; analyticsBars: string; analyticsAccent: string; pageButton: string };
-
-function IllustrationPages({ accents }: { accents: BentoAccents }) {
+function IllustrationManagement({ accents }: { accents: BentoAccents }) {
+  const milestones = [
+    { step: "Brief & scope", status: "Done" },
+    { step: "Vendor coordination", status: "Locked" },
+    { step: "Production schedule", status: "On track" },
+  ];
   return (
-    <div className="relative w-full h-full flex items-center justify-center p-6">
-      <div className="w-[85%] bg-white/80 rounded-xl shadow-lg overflow-hidden">
-        <img src={eventSummit.src} alt="Event page preview" className="w-full h-28 object-cover" />
-        <div className="p-3 space-y-2.5">
-          <h4 className="text-[11px] font-bold text-foreground truncate">Vibe coding summit 2026</h4>
-          <div className="flex items-center gap-2 text-[9px] text-muted-foreground">
-            <span>📅 Apr 19, 2026</span>
-            <span>📍 San Francisco</span>
+    <div className="relative flex h-full w-full items-center justify-center p-6">
+      <div className="w-[88%] rounded-xl border border-border/60 bg-card p-4 text-card-foreground shadow-lg">
+        <div className="mb-3 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ClipboardCheck className="h-4 w-4" style={{ color: accents.primary }} aria-hidden="true" />
+            <span className="text-[11px] font-bold">Run-of-show</span>
           </div>
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="text-[9px] text-muted-foreground w-12">Name</span>
-              <div className="h-5 bg-muted rounded-md flex-1" />
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-[9px] text-muted-foreground w-12">Email</span>
-              <div className="h-5 bg-muted rounded-md flex-1" />
-            </div>
-          </div>
-          <div className="flex gap-2 pt-1">
-            <div className="h-7 rounded-full flex-1 flex items-center justify-center" style={{ backgroundColor: accents.pageButton }}>
-              <span className="text-[9px] text-white font-semibold">Register now</span>
-            </div>
-          </div>
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-semibold text-primary">
+            100% synced
+          </span>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function IllustrationAnalytics({ accents }: { accents: BentoAccents }) {
-  return (
-    <div className="relative w-full h-full flex items-center justify-center p-6">
-      <div className="w-[85%] bg-white/80 rounded-xl shadow-lg p-4">
-        <div className="flex items-center gap-2 mb-3">
-          <BarChart2 className="w-4 h-4" style={{ color: accents.analyticsAccent }} />
-          <span className="text-[10px] font-bold" style={{ color: accents.analyticsAccent }}>Live</span>
-          <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: accents.analyticsBars }} />
-        </div>
-        <div className="flex items-end gap-1.5 h-20">
-          {[40, 65, 30, 55, 80, 45, 70].map((h, i) => (
-            <div key={i} className="flex-1 rounded-t-md" style={{ height: `${h}%`, backgroundColor: accents.analyticsBars }} />
-          ))}
-        </div>
-        <div className="flex justify-between mt-2">
-          {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => (
-            <span key={d} className="text-[7px] text-muted-foreground flex-1 text-center">{d}</span>
+        <div className="space-y-2">
+          {milestones.map((m) => (
+            <div
+              key={m.step}
+              className="flex items-center justify-between rounded-lg bg-muted px-2.5 py-2 text-[10px]"
+            >
+              <span className="flex items-center gap-1.5 font-medium text-foreground">
+                <CheckCircle2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                {m.step}
+              </span>
+              <span className="text-[9px] text-muted-foreground">{m.status}</span>
+            </div>
           ))}
         </div>
       </div>
@@ -152,32 +102,90 @@ function IllustrationAnalytics({ accents }: { accents: BentoAccents }) {
   );
 }
 
-function IllustrationIntegrations({ accents }: { accents: BentoAccents }) {
+function IllustrationProduction({ accents }: { accents: BentoAccents }) {
+  const specs = [
+    { label: "Stage & backdrop", tag: "Fabricated" },
+    { label: "Vinyls & signage", tag: "Printed" },
+    { label: "Trophies & displays", tag: "Packed" },
+  ];
   return (
-    <div className="relative w-full h-full flex items-center justify-center p-6">
-      <div className="w-16 h-16 rounded-full flex items-center justify-center z-10" style={{ backgroundColor: accents.integrationCircle }}>
-        <Puzzle className="w-8 h-8 text-white" />
+    <div className="relative flex h-full w-full items-center justify-center p-6">
+      <div className="w-[88%] rounded-xl border border-border/60 bg-card p-4 text-card-foreground shadow-lg">
+        <div className="mb-3 flex items-center gap-2">
+          <Wrench className="h-4 w-4" style={{ color: accents.emerald }} aria-hidden="true" />
+          <span className="text-[11px] font-bold" style={{ color: accents.emerald }}>
+            Production kit
+          </span>
+        </div>
+        <div className="space-y-2">
+          {specs.map((item) => (
+            <div
+              key={item.label}
+              className="flex items-center justify-between rounded-lg bg-muted px-2.5 py-2 text-[10px]"
+            >
+              <span className="font-medium text-foreground">{item.label}</span>
+              <span
+                className="rounded-full px-2 py-0.5 text-[9px] font-semibold text-white"
+                style={{ backgroundColor: accents.emerald }}
+              >
+                {item.tag}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
-      {LOGO_URLS.map((logo, i) => {
-        const angle = (i * 60 - 90) * Math.PI / 180;
-        const r = 85;
-        return (
-          <div key={i} className="absolute w-14 h-14 rounded-xl bg-white/80 shadow-md flex items-center justify-center" style={{ left: `calc(50% + ${Math.cos(angle) * r}px - 28px)`, top: `calc(50% + ${Math.sin(angle) * r}px - 28px)` }}>
-            <img src={logo.src} alt={logo.name} className="w-8 h-8" />
-          </div>
-        );
-      })}
     </div>
   );
 }
 
-function IllustrationAttendees({ accents }: { accents: BentoAccents }) {
+function IllustrationLaunches({ accents }: { accents: BentoAccents }) {
   return (
-    <div className="relative w-full h-full flex items-center justify-center p-6">
-      <div className="grid grid-cols-3 gap-4">
-        {AVATAR_URLS.map((url, i) => (
-          <div key={i} className="w-16 h-16 rounded-full overflow-hidden shadow-md border-[3px]" style={{ borderColor: accents.attendeeBorder }}>
-            <img src={url} alt={`Attendee ${i + 1}`} className="w-full h-full object-cover" />
+    <div className="relative flex h-full w-full items-center justify-center p-6">
+      <div className="w-[85%] overflow-hidden rounded-xl border border-border/60 bg-card text-card-foreground shadow-lg">
+        <div className="relative h-24 w-full">
+          <Image
+            src={eventLaunchRoadshow}
+            alt="Product launch roadshow showcase"
+            fill
+            sizes="260px"
+            className="object-cover"
+          />
+        </div>
+        <div className="space-y-2 p-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-foreground">Launch showcase</span>
+            <Sparkles className="h-3.5 w-3.5" style={{ color: accents.amber }} aria-hidden="true" />
+          </div>
+          <div className="flex items-center justify-between rounded-md bg-muted px-2 py-1.5 text-[9px] text-muted-foreground">
+            <span>Stage · Lighting · AV</span>
+            <span className="font-semibold text-foreground">Show ready</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function IllustrationOperations({ accents }: { accents: BentoAccents }) {
+  const cities = [
+    { city: "Bengaluru", role: "Lead crew" },
+    { city: "Mumbai", role: "Launch floor" },
+    { city: "Chennai", role: "Activation" },
+    { city: "Delhi", role: "Stage & AV" },
+  ];
+  return (
+    <div className="relative flex h-full w-full items-center justify-center p-6">
+      <div className="grid w-[90%] grid-cols-2 gap-2.5">
+        {cities.map((c) => (
+          <div
+            key={c.city}
+            className="rounded-xl border border-border/60 bg-card p-3 text-card-foreground shadow-md"
+          >
+            <div className="flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: accents.violet }} aria-hidden="true" />
+              <span className="truncate text-[11px] font-bold">{c.city}</span>
+            </div>
+            <p className="mt-1 text-[9px] text-muted-foreground">{c.role}</p>
           </div>
         ))}
       </div>
@@ -185,9 +193,20 @@ function IllustrationAttendees({ accents }: { accents: BentoAccents }) {
   );
 }
 
-const ILLUSTRATIONS = [IllustrationPages, IllustrationAnalytics, IllustrationIntegrations, IllustrationAttendees];
+const ILLUSTRATIONS = [
+  IllustrationManagement,
+  IllustrationProduction,
+  IllustrationLaunches,
+  IllustrationOperations,
+];
 
-
+const TESTIMONIAL_AVATARS: StaticImageData[] = [
+  avatarRajesh,
+  avatarMarcus,
+  avatarPriya,
+  avatarKarthik,
+  avatarSneha,
+];
 
 export default function LandingContent() {
   const hero = LANDING_DEFAULTS.hero;
@@ -198,35 +217,6 @@ export default function LandingContent() {
   const rotatingWords = hero.rotating_words;
 
   const [wordIndex, setWordIndex] = useState(0);
-  const titleWeight = 700;
-  const confettiSize = 2.5;
-  const confettiOpacity = 0.8;
-  const confettiCount = 8;
-  const confettiSpread = 1.0;
-  const bentoStyle = 0;
-
-  // Bento color presets
-  const bentoPresets = [
-    {
-      label: "Playful",
-      cardBg: "bg-muted/50",
-      colors: ["bg-[hsl(340,75%,95%)]", "bg-[hsl(170,60%,92%)]", "bg-[hsl(45,90%,92%)]", "bg-[hsl(250,60%,94%)]"],
-      accents: { integrationCircle: "hsl(45,80%,45%)", attendeeBorder: "hsl(250,60%,80%)", analyticsBars: "hsl(170,60%,50%)", analyticsAccent: "hsl(170,60%,40%)", pageButton: "hsl(340,75%,58%)" },
-    },
-    {
-      label: "Neutral",
-      cardBg: "bg-background",
-      colors: ["bg-background", "bg-background", "bg-background", "bg-background"],
-      accents: { integrationCircle: "hsl(45,90%,50%)", attendeeBorder: "hsl(250,65%,65%)", analyticsBars: "hsl(170,65%,45%)", analyticsAccent: "hsl(170,65%,35%)", pageButton: "hsl(340,80%,55%)" },
-    },
-    {
-      label: "Vivid",
-      cardBg: "bg-muted/50",
-      colors: ["bg-[hsl(340,75%,90%)]", "bg-[hsl(170,60%,86%)]", "bg-[hsl(45,90%,86%)]", "bg-[hsl(250,60%,90%)]"],
-      accents: { integrationCircle: "hsl(45,90%,50%)", attendeeBorder: "hsl(250,65%,65%)", analyticsBars: "hsl(170,65%,45%)", analyticsAccent: "hsl(170,65%,35%)", pageButton: "hsl(340,80%,55%)" },
-    },
-  ];
-  const currentPreset = bentoPresets[bentoStyle] ?? bentoPresets[0];
 
   useEffect(() => {
     if (!rotatingWords.length) return;
@@ -237,318 +227,370 @@ export default function LandingContent() {
     return () => clearInterval(interval);
   }, [rotatingWords]);
 
-  // Apply title weight globally
-  useEffect(() => {
-    document.querySelectorAll<HTMLElement>("h1,h2,h3,h4,h5,h6,.font-display").forEach((el) => {
-      el.style.fontWeight = String(titleWeight);
-    });
-  }, [titleWeight]);
-
-
   return (
-    <div className="min-h-screen bg-background overflow-x-hidden">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
-      />
-      {/* Floating navbar */}
-      <FloatingNav />
-
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        {/* Radial brand glow */}
-        <div className="absolute inset-x-0 top-0 -z-0 pointer-events-none" aria-hidden="true">
-          <div className="mx-auto h-[720px] w-[120%] -translate-x-[10%] bg-[radial-gradient(ellipse_at_50%_0%,hsl(340_75%_92%/_0.85)_0%,hsl(340_75%_96%/_0.4)_35%,transparent_70%)]" />
-        </div>
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 py-20 lg:py-28 relative">
-          <div className="relative min-h-[460px] sm:min-h-[540px] lg:min-h-[620px] flex items-center justify-center">
-
-            {/* Confetti shapes behind cards — dynamic */}
-            <LazyConfettiLayer size={confettiSize} opacity={confettiOpacity} count={confettiCount} spread={confettiSpread} />
-            {/* Top-left card */}
-            <motion.div
-              className="hidden lg:block absolute left-[-100px] lg:left-[-40px] top-[20px] w-[200px] lg:w-[260px]"
-              initial={{ opacity: 0, scale: 0.3, x: -80, y: -60 }}
-              animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.2 }}
-            >
-              <div className="rounded-2xl overflow-hidden shadow-lg rotate-[6deg]">
-                <img src={eventChill.src} alt="Chill code workshop" className="w-full h-[150px] object-cover" />
-                <div className="bg-card px-3 py-2">
-                  <span className="text-xs font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">Workshop</span>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Bottom-left card */}
-            <motion.div
-              className="hidden lg:block absolute left-[-120px] lg:left-[-60px] bottom-[20px] w-[200px] lg:w-[260px]"
-              initial={{ opacity: 0, scale: 0.3, x: -80, y: 60 }}
-              animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.35 }}
-            >
-              <div className="rounded-2xl overflow-hidden shadow-lg rotate-[-5deg]">
-                <img src={eventJam.src} alt="Late night jam" className="w-full h-[150px] object-cover" />
-                <div className="bg-card px-3 py-2">
-                  <span className="text-xs font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">Social</span>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Top-right card */}
-            <motion.div
-              className="hidden lg:block absolute right-[-100px] lg:right-[-40px] top-[20px] w-[200px] lg:w-[260px]"
-              initial={{ opacity: 0, scale: 0.3, x: 80, y: -60 }}
-              animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.25 }}
-            >
-              <div className="rounded-2xl overflow-hidden shadow-lg rotate-[-6deg]">
-                <img src={eventStartup.src} alt="Startup weekend" className="w-full h-[150px] object-cover" />
-                <div className="bg-card px-3 py-2">
-                  <span className="text-xs font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">Hackathon</span>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Bottom-right card */}
-            <motion.div
-              className="hidden lg:block absolute right-[-120px] lg:right-[-60px] bottom-[20px] w-[200px] lg:w-[260px]"
-              initial={{ opacity: 0, scale: 0.3, x: 80, y: 60 }}
-              animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.4 }}
-            >
-              <div className="rounded-2xl overflow-hidden shadow-lg rotate-[5deg]">
-                <img src={eventSummit.src} alt="Vibe coding summit" className="w-full h-[150px] object-cover" />
-                <div className="bg-card px-3 py-2">
-                  <span className="text-xs font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">Conference</span>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Center — headline */}
-            <motion.div
-              className="text-center max-w-3xl mx-auto relative z-10"
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7 }}
-            >
-              <h1 className="text-5xl sm:text-6xl lg:text-[68px] 2xl:text-[80px] font-display tracking-[-0.035em] leading-[0.95] text-foreground mb-7" style={{ fontWeight: titleWeight }}>
-                {hero.headline_prefix}{" "}
-                <span className="relative inline-block text-center">
-                  {/* Invisible longest word reserves width so layout never shifts */}
-                  <span className="invisible" aria-hidden="true">
-                    {rotatingWords.reduce((a, b) => (a.length >= b.length ? a : b), "")}
-                  </span>
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={rotatingWords[wordIndex]}
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -16 }}
-                      transition={{ duration: 0.35 }}
-                      className="text-primary italic absolute inset-0 text-center"
-                    >
-                      {rotatingWords[wordIndex]}
-                    </motion.span>
-                  </AnimatePresence>
-                </span>
-              </h1>
-              <p className="text-lg lg:text-xl text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
-                {hero.subhead}
-              </p>
-              <Button size="lg" className="text-base font-semibold px-9 h-14 shadow-xl shadow-foreground/10" asChild>
-                <Link href="/contact">{hero.cta} <ArrowRight className="ml-2 w-4 h-4" /></Link>
-              </Button>
-            </motion.div>
+    <SiteLayout withNavSpacer={false}>
+      <div className="overflow-x-hidden">
+        {/* Hero */}
+        <section className="relative overflow-hidden">
+          <div className="pointer-events-none absolute inset-x-0 top-0 -z-0" aria-hidden="true">
+            <div className="mx-auto h-[720px] w-[120%] -translate-x-[10%] bg-[radial-gradient(ellipse_at_50%_0%,hsl(340_75%_92%/_0.85)_0%,hsl(340_75%_96%/_0.4)_35%,transparent_70%)] dark:bg-[radial-gradient(ellipse_at_50%_0%,hsl(340_75%_45%/_0.22)_0%,transparent_70%)]" />
           </div>
-        </div>
-      </section>
+          <div className="relative mx-auto max-w-7xl px-6 pb-20 pt-28 lg:px-8 lg:pb-28 lg:pt-32">
+            <div className="relative flex min-h-[460px] items-center justify-center sm:min-h-[540px] lg:min-h-[620px]">
+              <LazyConfettiLayer size={2.5} opacity={0.8} count={8} spread={1.0} />
 
-      {/* Upcoming events showcase */}
-      <section className="py-20 lg:py-28 bg-muted/40">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-12 gap-4">
-            <div className="max-w-xl">
-              <h2 className="text-3xl sm:text-5xl font-display text-foreground tracking-[-0.03em] leading-[1.05] mb-3" style={{ fontWeight: titleWeight }}>
-                {popular.title_line_1}
-                <br />
-                {popular.title_line_2}
-              </h2>
-              <p className="text-muted-foreground text-base lg:text-lg">
-                {popular.subhead}
-              </p>
-            </div>
-            <Link href="/work" className="group inline-flex items-center gap-2 text-primary font-semibold text-sm self-start md:self-end">
-              {popular.cta_label}
-              <span className="w-9 h-9 rounded-full bg-primary text-primary-foreground inline-flex items-center justify-center group-hover:translate-x-1 transition-transform">
-                <ArrowRight className="w-4 h-4" />
-              </span>
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {UPCOMING_EVENTS.map((event, i) => (
+              {/* Top-left card */}
               <motion.div
-                key={event.title}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                whileHover={{ y: -6 }}
+                className="absolute left-[-100px] top-[20px] hidden w-[200px] lg:left-[-40px] lg:block lg:w-[260px]"
+                initial={{ opacity: 0, scale: 0.3, x: -80, y: -60 }}
+                animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+                transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.2 }}
               >
-                <div className="group cursor-pointer">
-                  <div className="relative rounded-3xl overflow-hidden mb-4 aspect-[4/5]">
-                    <img
-                      src={event.img}
-                      alt={event.title}
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                <div className="rotate-[6deg] overflow-hidden rounded-2xl shadow-lg">
+                  <div className="relative h-[150px] w-full">
+                    <Image
+                      src={eventProductLaunch}
+                      alt="Product launch stage setup"
+                      fill
+                      sizes="260px"
+                      className="object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-foreground/40 via-transparent to-transparent" />
-                    <span className="absolute top-4 left-4 bg-background/95 backdrop-blur text-foreground text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-[0.15em] shadow-sm">
-                      {event.tag}
+                  </div>
+                  <div className="bg-card px-3 py-2">
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                      Product Launch
                     </span>
                   </div>
-                  <p className="text-[11px] text-primary font-bold uppercase tracking-[0.18em] mb-1.5">{event.date}</p>
-                  <h3 className="font-display font-semibold text-lg text-foreground group-hover:text-primary transition-colors tracking-[-0.01em]">{event.title}</h3>
-                  <p className="text-sm text-muted-foreground mt-0.5">{event.city}</p>
                 </div>
               </motion.div>
-            ))}
+
+              {/* Bottom-left card */}
+              <motion.div
+                className="absolute bottom-[20px] left-[-120px] hidden w-[200px] lg:left-[-60px] lg:block lg:w-[260px]"
+                initial={{ opacity: 0, scale: 0.3, x: -80, y: 60 }}
+                animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+                transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.35 }}
+              >
+                <div className="rotate-[-5deg] overflow-hidden rounded-2xl shadow-lg">
+                  <div className="relative h-[150px] w-full">
+                    <Image
+                      src={eventDealerAwards}
+                      alt="Dealer awards ceremony and trophies"
+                      fill
+                      sizes="260px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="bg-card px-3 py-2">
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                      Dealer Event
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Top-right card */}
+              <motion.div
+                className="absolute right-[-100px] top-[20px] hidden w-[200px] lg:right-[-40px] lg:block lg:w-[260px]"
+                initial={{ opacity: 0, scale: 0.3, x: 80, y: -60 }}
+                animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+                transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.25 }}
+              >
+                <div className="rotate-[-6deg] overflow-hidden rounded-2xl shadow-lg">
+                  <div className="relative h-[150px] w-full">
+                    <Image
+                      src={eventBrandActivation}
+                      alt="Brand activation pavilion setup"
+                      fill
+                      sizes="260px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="bg-card px-3 py-2">
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                      Brand Activation
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Bottom-right card */}
+              <motion.div
+                className="absolute bottom-[20px] right-[-120px] hidden w-[200px] lg:right-[-60px] lg:block lg:w-[260px]"
+                initial={{ opacity: 0, scale: 0.3, x: 80, y: 60 }}
+                animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+                transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.4 }}
+              >
+                <div className="rotate-[5deg] overflow-hidden rounded-2xl shadow-lg">
+                  <div className="relative h-[150px] w-full">
+                    <Image
+                      src={eventCorporateAnnual}
+                      alt="Corporate annual event production"
+                      fill
+                      sizes="260px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="bg-card px-3 py-2">
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                      Corporate Event
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Center — headline */}
+              <motion.div
+                className="relative z-10 mx-auto max-w-3xl text-center"
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7 }}
+              >
+                <h1 className="mb-7 font-display text-5xl font-bold leading-[0.95] tracking-[-0.035em] text-foreground sm:text-6xl lg:text-[68px] 2xl:text-[80px]">
+                  {hero.headline_prefix}{" "}
+                  <span className="relative inline-block text-center">
+                    <span className="invisible" aria-hidden="true">
+                      {rotatingWords.reduce((a, b) => (a.length >= b.length ? a : b), "")}
+                    </span>
+                    <AnimatePresence mode="wait">
+                      <motion.span
+                        key={rotatingWords[wordIndex]}
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -16 }}
+                        transition={{ duration: 0.35 }}
+                        className="absolute inset-0 text-center italic text-primary"
+                      >
+                        {rotatingWords[wordIndex]}
+                      </motion.span>
+                    </AnimatePresence>
+                  </span>
+                </h1>
+                <p className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground lg:text-xl">
+                  {hero.subhead}
+                </p>
+                <Button size="lg" className="h-14 px-9 text-base font-semibold shadow-xl shadow-foreground/10" asChild>
+                  <Link href="/contact">
+                    {hero.cta} <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Button>
+              </motion.div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Features */}
-      <section id="features" className="py-24 lg:py-32 relative overflow-hidden">
-        <div className="absolute inset-0 -z-0 pointer-events-none" aria-hidden="true">
-          <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[480px] h-[480px] rounded-full bg-primary/5 blur-[120px]" />
-          <div className="absolute top-1/4 right-0 w-[420px] h-[420px] rounded-full bg-primary/5 blur-[120px]" />
-        </div>
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 relative">
-          <motion.div
-            className="text-center mb-16 max-w-2xl mx-auto"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <span className="inline-block text-[11px] font-bold tracking-[0.2em] uppercase text-primary mb-4">{featuresContent.eyebrow}</span>
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display mb-5 text-foreground tracking-[-0.035em] leading-[1.02]" style={{ fontWeight: titleWeight }}>
-              {featuresContent.title_line_1}
-              <br />
-              {featuresContent.title_line_2}
-            </h2>
-            <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-              {featuresContent.subhead}
-            </p>
-          </motion.div>
-
-          {/* Bento grid — asymmetric editorial layout */}
-          {(() => {
-            const bodyTones = [
-              "bg-foreground text-background",            // dark slab
-              "bg-primary/10 text-foreground",             // rose tint
-              "bg-muted text-foreground",                  // soft neutral
-              "bg-primary text-primary-foreground",        // brand block
-            ] as const;
-            const tagTones = [
-              "bg-background/10 text-background/80",
-              "bg-primary/15 text-primary",
-              "bg-background text-foreground/70",
-              "bg-primary-foreground/15 text-primary-foreground",
-            ] as const;
-            const subTones = [
-              "text-background/65",
-              "text-foreground/65",
-              "text-muted-foreground",
-              "text-primary-foreground/80",
-            ] as const;
-            const tags = featuresContent.items.map((it) => it.tag);
-            const features = featuresContent.items;
-            return (
-              <div className="space-y-6">
-                {/* Top row — 2 equal cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {features.slice(0, 2).map((feature, i) => {
-                    const Illust = ILLUSTRATIONS[i];
-                    return (
-                      <motion.div
-                        key={feature.title}
-                        initial={{ opacity: 0, y: 24 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.2 }}
-                        transition={{ duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                        whileHover={{ y: -6 }}
-                      >
-                        <div className={`h-full rounded-[2rem] overflow-hidden flex flex-col shadow-sm ${bodyTones[i]}`}>
-                          <div className={`${currentPreset.colors[i]} aspect-[5/3] flex items-center justify-center`}>
-                            <Illust accents={currentPreset.accents} />
-                          </div>
-                          <div className="p-7 lg:p-8">
-                            <span className={`inline-block text-[10px] font-bold tracking-[0.18em] uppercase px-2.5 py-1 rounded-full mb-4 ${tagTones[i]}`}>{tags[i]}</span>
-                            <h3 className="font-display font-bold text-2xl mb-2 tracking-[-0.02em]">{feature.title}</h3>
-                            <p className={`text-sm leading-relaxed ${subTones[i]}`}>{feature.description}</p>
-                          </div>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-                {/* Bottom row — narrower left, wider right (mirrored from above) */}
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-                  {features.slice(2).map((feature, rawI) => {
-                    const i = rawI + 2;
-                    const Illust = ILLUSTRATIONS[i];
-                    const isWide = rawI === 1;
-                    return (
-                      <motion.div
-                        key={feature.title}
-                        className={isWide ? "md:col-span-3" : "md:col-span-2"}
-                        initial={{ opacity: 0, y: 24 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.2 }}
-                        transition={{ duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                        whileHover={{ y: -6 }}
-                      >
-                        <div className={`h-full rounded-[2rem] overflow-hidden flex ${isWide ? "flex-col sm:flex-row" : "flex-col"} shadow-sm ${bodyTones[i]}`}>
-                          <div className={`${currentPreset.colors[i]} ${isWide ? "sm:w-1/2 aspect-[5/3] sm:aspect-auto" : "aspect-[5/3]"} flex items-center justify-center relative flex-shrink-0`}>
-                            <Illust accents={currentPreset.accents} />
-                          </div>
-                          <div className="p-7 lg:p-8 flex flex-col justify-center">
-                            <span className={`inline-block self-start text-[10px] font-bold tracking-[0.18em] uppercase px-2.5 py-1 rounded-full mb-4 ${tagTones[i]}`}>{tags[i]}</span>
-                            <h3 className="font-display font-bold text-2xl mb-2 tracking-[-0.02em]">{feature.title}</h3>
-                            <p className={`text-sm leading-relaxed ${subTones[i]}`}>{feature.description}</p>
-                          </div>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </div>
+        {/* Delivered events showcase */}
+        <section className="bg-muted/40 py-20 lg:py-28">
+          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+            <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <div className="max-w-xl">
+                <h2 className="mb-3 font-display text-3xl font-bold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl">
+                  {popular.title_line_1}
+                  <br />
+                  {popular.title_line_2}
+                </h2>
+                <p className="text-base text-muted-foreground lg:text-lg">
+                  {popular.subhead}
+                </p>
               </div>
-            );
-          })()}
-        </div>
-      </section>
+              <Link
+                href="/work"
+                className="group inline-flex items-center gap-2 self-start text-sm font-semibold text-primary md:self-end"
+              >
+                {popular.cta_label}
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:translate-x-1">
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {DELIVERED_EVENTS.map((event, i) => (
+                <motion.div
+                  key={event.title}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={{ y: -6 }}
+                >
+                  <Link href="/work" className="group block">
+                    <div className="relative mb-4 aspect-[4/5] overflow-hidden rounded-3xl">
+                      <Image
+                        src={event.img}
+                        alt={`${event.title} — ${event.category} in ${event.city}`}
+                        fill
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                      <span className="absolute left-4 top-4 rounded-full bg-background/95 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em] text-foreground shadow-sm backdrop-blur">
+                        {event.category}
+                      </span>
+                    </div>
+                    <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
+                      {event.city}
+                    </p>
+                    <h3 className="font-display text-lg font-semibold tracking-[-0.01em] text-foreground transition-colors group-hover:text-primary">
+                      {event.title}
+                    </h3>
+                    <p className="mt-0.5 text-sm text-muted-foreground">End-to-end delivery</p>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
 
-      {/* Social proof */}
-      <section className="py-20 lg:py-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <motion.div
-            className="text-center mb-14"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <h2 className="text-3xl sm:text-4xl font-display mb-4 text-foreground tracking-[-0.02em]" style={{ fontWeight: titleWeight }}>
-              {testimonialsContent.title}
-            </h2>
-          </motion.div>
+        {/* Features */}
+        <section id="features" className="relative overflow-hidden py-24 lg:py-32">
+          <div className="pointer-events-none absolute inset-0 -z-0" aria-hidden="true">
+            <div className="absolute left-0 top-1/2 h-[480px] w-[480px] -translate-y-1/2 rounded-full bg-primary/5 blur-[120px]" />
+            <div className="absolute right-0 top-1/4 h-[420px] w-[420px] rounded-full bg-primary/5 blur-[120px]" />
+          </div>
+          <div className="relative mx-auto max-w-6xl px-6 lg:px-8">
+            <motion.div
+              className="mx-auto mb-16 max-w-2xl text-center"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <span className="mb-4 inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+                {featuresContent.eyebrow}
+              </span>
+              <h2 className="mb-5 font-display text-4xl font-bold leading-[1.02] tracking-[-0.035em] text-foreground sm:text-5xl lg:text-6xl">
+                {featuresContent.title_line_1}
+                <br />
+                {featuresContent.title_line_2}
+              </h2>
+              <p className="mx-auto max-w-xl text-lg text-muted-foreground">
+                {featuresContent.subhead}
+              </p>
+            </motion.div>
 
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
+            {/* Bento grid */}
             {(() => {
-              const fallbackAvatars = [avatarSarah, avatarMarcus, avatarPriya, "https://i.pravatar.cc/300?img=33", "https://i.pravatar.cc/300?img=47"];
-              return testimonialsContent.items.map((testimonial, i) => {
-                const avatar = fallbackAvatars[i] ?? fallbackAvatars[fallbackAvatars.length - 1];
+              const bodyTones = [
+                "bg-foreground text-background",
+                "bg-primary/10 text-foreground",
+                "bg-muted text-foreground",
+                "bg-primary text-primary-foreground",
+              ] as const;
+              const tagTones = [
+                "bg-background/10 text-background/80",
+                "bg-primary/15 text-primary",
+                "bg-background text-foreground/70",
+                "bg-primary-foreground/15 text-primary-foreground",
+              ] as const;
+              const subTones = [
+                "text-background/75",
+                "text-foreground/70",
+                "text-muted-foreground",
+                "text-primary-foreground/85",
+              ] as const;
+              const features = featuresContent.items;
+              return (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    {features.slice(0, 2).map((feature, i) => {
+                      const Illust = ILLUSTRATIONS[i];
+                      return (
+                        <motion.div
+                          key={feature.title}
+                          initial={{ opacity: 0, y: 24 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true, amount: 0.2 }}
+                          transition={{ duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                          whileHover={{ y: -6 }}
+                        >
+                          <div className={`flex h-full flex-col overflow-hidden rounded-[2rem] shadow-sm ${bodyTones[i]}`}>
+                            <div className={`${BENTO_BACKGROUNDS[i]} flex aspect-[5/3] items-center justify-center`}>
+                              <Illust accents={BENTO_ACCENTS} />
+                            </div>
+                            <div className="p-7 lg:p-8">
+                              <span className={`mb-4 inline-block rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] ${tagTones[i]}`}>
+                                {feature.tag}
+                              </span>
+                              <h3 className="mb-2 font-display text-2xl font-bold tracking-[-0.02em]">
+                                {feature.title}
+                              </h3>
+                              <p className={`text-sm leading-relaxed ${subTones[i]}`}>
+                                {feature.description}
+                              </p>
+                            </div>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-5">
+                    {features.slice(2).map((feature, rawI) => {
+                      const i = rawI + 2;
+                      const Illust = ILLUSTRATIONS[i];
+                      const isWide = rawI === 1;
+                      return (
+                        <motion.div
+                          key={feature.title}
+                          className={isWide ? "md:col-span-3" : "md:col-span-2"}
+                          initial={{ opacity: 0, y: 24 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true, amount: 0.2 }}
+                          transition={{ duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                          whileHover={{ y: -6 }}
+                        >
+                          <div
+                            className={`flex h-full overflow-hidden rounded-[2rem] shadow-sm ${
+                              isWide ? "flex-col sm:flex-row" : "flex-col"
+                            } ${bodyTones[i]}`}
+                          >
+                            <div
+                              className={`${BENTO_BACKGROUNDS[i]} ${
+                                isWide ? "aspect-[5/3] sm:aspect-auto sm:w-1/2" : "aspect-[5/3]"
+                              } relative flex flex-shrink-0 items-center justify-center`}
+                            >
+                              <Illust accents={BENTO_ACCENTS} />
+                            </div>
+                            <div className="flex flex-col justify-center p-7 lg:p-8">
+                              <span className={`mb-4 inline-block self-start rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] ${tagTones[i]}`}>
+                                {feature.tag}
+                              </span>
+                              <h3 className="mb-2 font-display text-2xl font-bold tracking-[-0.02em]">
+                                {feature.title}
+                              </h3>
+                              <p className={`text-sm leading-relaxed ${subTones[i]}`}>
+                                {feature.description}
+                              </p>
+                            </div>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </section>
+
+        {/* Social proof */}
+        <section className="py-20 lg:py-28">
+          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+            <motion.div
+              className="mb-14 text-center"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <h2 className="mb-4 font-display text-3xl font-bold tracking-[-0.02em] text-foreground sm:text-4xl">
+                {testimonialsContent.title}
+              </h2>
+            </motion.div>
+
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+              {testimonialsContent.items.map((testimonial, i) => {
+                const avatar = TESTIMONIAL_AVATARS[i % TESTIMONIAL_AVATARS.length];
                 return (
                   <motion.div
                     key={`${testimonial.name}-${i}`}
@@ -558,148 +600,153 @@ export default function LandingContent() {
                     transition={{ duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
                     whileHover={{ y: -4 }}
                   >
-                    <Card className="h-full border-0 shadow-sm overflow-hidden rounded-2xl">
-                      <div className="h-[180px] overflow-hidden">
-                        <img src={(avatar as any).src || avatar} alt={testimonial.name} className="w-full h-full object-cover object-center" />
+                    <Card className="h-full overflow-hidden rounded-2xl border-0 shadow-sm">
+                      <div className="relative h-[180px] overflow-hidden">
+                        <Image
+                          src={avatar}
+                          alt={testimonial.name}
+                          fill
+                          sizes="(min-width: 1024px) 20vw, (min-width: 640px) 50vw, 100vw"
+                          className="object-cover object-top"
+                        />
                       </div>
                       <CardContent className="p-6">
-                        <div className="flex gap-0.5 mb-4">
+                        <div className="mb-4 flex gap-0.5" aria-label="5 out of 5 stars">
                           {[...Array(5)].map((_, j) => (
-                            <Star key={j} className="w-4 h-4 fill-primary text-primary" />
+                            <Star key={j} className="h-4 w-4 fill-primary text-primary" aria-hidden="true" />
                           ))}
                         </div>
-                        <p className="text-foreground text-sm leading-relaxed mb-5">"{testimonial.quote}"</p>
+                        <p className="mb-5 text-sm leading-relaxed text-foreground">
+                          &ldquo;{testimonial.quote}&rdquo;
+                        </p>
                         <div>
-                          <p className="font-display font-semibold text-sm text-foreground">{testimonial.name}</p>
+                          <p className="font-display text-sm font-semibold text-foreground">
+                            {testimonial.name}
+                          </p>
                           <p className="text-xs text-muted-foreground">{testimonial.role}</p>
                         </div>
                       </CardContent>
                     </Card>
                   </motion.div>
                 );
-              });
-            })()}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="pt-10 lg:pt-16 pb-12 lg:pb-16 relative">
-        <div className="max-w-4xl mx-auto px-6 lg:px-8">
-          <div className="relative pt-20 lg:pt-24">
-            <div className="absolute inset-x-0 top-0 z-20 flex justify-center pointer-events-none" aria-hidden="true">
-              <motion.div
-                initial={{ opacity: 0, y: 16, scale: 0.85 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, type: "spring", stiffness: 220, damping: 18 }}
-                className="drop-shadow-[0_18px_40px_hsl(240_30%_14%_/_0.18)]"
-              >
-                <svg width="130" height="158" viewBox="0 0 130 158" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  {/* Calendar body */}
-                  <rect x="10" y="28" width="110" height="120" rx="16" fill="hsl(var(--card))" />
-                  {/* Header bar */}
-                  <rect x="10" y="28" width="110" height="32" rx="16" fill="hsl(var(--primary))" />
-                  <rect x="10" y="44" width="110" height="16" fill="hsl(var(--primary))" />
-                  {/* Binding rings */}
-                  <rect x="38" y="14" width="10" height="28" rx="5" fill="hsl(var(--foreground))" />
-                  <rect x="82" y="14" width="10" height="28" rx="5" fill="hsl(var(--foreground))" />
-                  {/* Day grid - 5 cols x 4 rows, centered */}
-                  {[0, 1, 2, 3, 4].map((col) =>
-                    [0, 1, 2, 3].map((row) => (
-                      <rect
-                        key={`${col}-${row}`}
-                        x={21 + col * 19}
-                        y={72 + row * 18}
-                        width="12"
-                        height="10"
-                        rx="2.5"
-                        fill={col === 3 && row === 2 ? "hsl(var(--primary))" : "hsl(var(--border))"}
-                      />
-                    )),
-                  )}
-                  {/* Checkmark on highlighted day */}
-                  <path d="M75 100L78 103L84 96" stroke="hsl(var(--primary-foreground))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </motion.div>
+              })}
             </div>
+          </div>
+        </section>
 
-            <div className="bg-foreground rounded-[2.5rem] relative overflow-hidden px-6 pt-24 pb-20 lg:px-10 lg:pt-32 lg:pb-28 max-w-5xl mx-auto">
-              {/* Brand gradient orbs */}
-              <div className="absolute -top-40 -right-32 w-[500px] h-[500px] rounded-full bg-primary/30 blur-[120px] pointer-events-none" aria-hidden="true" />
-              <div className="absolute -bottom-40 -left-32 w-[420px] h-[420px] rounded-full bg-primary/20 blur-[100px] pointer-events-none" aria-hidden="true" />
-              <div className="absolute inset-x-0 top-5 flex justify-center pointer-events-none" aria-hidden="true">
-                {[
-                  { x: -110, y: 20, size: 14, color: "hsl(2 100% 70%)", shape: "circle", rot: 0 },
-                  { x: -72, y: 42, size: 10, color: "hsl(48 100% 62%)", shape: "square", rot: 35 },
-                  { x: -38, y: 12, size: 16, color: "hsl(122 48% 61%)", shape: "circle", rot: 0 },
-                  { x: -18, y: 48, size: 8, color: "hsl(217 90% 63%)", shape: "square", rot: -20 },
-                  { x: 0, y: 10, size: 12, color: "hsl(319 84% 69%)", shape: "triangle", rot: 15 },
-                  { x: 22, y: 46, size: 10, color: "hsl(31 100% 63%)", shape: "circle", rot: 0 },
-                  { x: 56, y: 14, size: 14, color: "hsl(48 100% 62%)", shape: "square", rot: 50 },
-                  { x: 78, y: 38, size: 8, color: "hsl(2 100% 70%)", shape: "circle", rot: 0 },
-                  { x: 104, y: 20, size: 12, color: "hsl(122 48% 61%)", shape: "triangle", rot: -30 },
-                  { x: -132, y: 54, size: 6, color: "hsl(217 90% 63%)", shape: "circle", rot: 0 },
-                  { x: 126, y: 48, size: 10, color: "hsl(319 84% 69%)", shape: "square", rot: 22 },
-                  { x: -146, y: 28, size: 8, color: "hsl(31 100% 63%)", shape: "triangle", rot: 40 },
-                  { x: 146, y: 24, size: 12, color: "hsl(48 100% 62%)", shape: "circle", rot: 0 },
-                  { x: -54, y: 58, size: 6, color: "hsl(122 48% 61%)", shape: "square", rot: -45 },
-                ].map((p, i) => (
-                  <motion.div
-                    key={i}
-                    className="absolute"
-                    style={{ left: `calc(50% + ${p.x}px)`, top: p.y }}
-                    initial={{ opacity: 0, scale: 0, y: 30 }}
-                    whileInView={{ opacity: 1, scale: 1, y: 0, rotate: p.rot }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.1 + i * 0.04, duration: 0.5, type: "spring", stiffness: 250, damping: 15 }}
-                  >
-                    {p.shape === "circle" && (
-                      <div style={{ width: p.size, height: p.size, borderRadius: "50%", backgroundColor: p.color }} />
-                    )}
-                    {p.shape === "square" && (
-                      <div style={{ width: p.size, height: p.size, borderRadius: 2, backgroundColor: p.color }} />
-                    )}
-                    {p.shape === "triangle" && (
-                      <div style={{ width: 0, height: 0, borderLeft: `${p.size / 2}px solid transparent`, borderRight: `${p.size / 2}px solid transparent`, borderBottom: `${p.size}px solid ${p.color}` }} />
-                    )}
-                  </motion.div>
-                ))}
-              </div>
-
-              <div className="text-center relative z-10">
+        {/* CTA */}
+        <section className="relative pb-16 pt-10 lg:pb-24 lg:pt-16">
+          <div className="mx-auto max-w-4xl px-6 lg:px-8">
+            <div className="relative pt-20 lg:pt-24">
+              <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center" aria-hidden="true">
                 <motion.div
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, y: 16, scale: 0.85 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.6 }}
+                  transition={{ duration: 0.6, type: "spring", stiffness: 220, damping: 18 }}
+                  className="drop-shadow-[0_18px_40px_hsl(240_30%_14%_/_0.18)]"
                 >
-                  <h2 className="text-4xl sm:text-6xl lg:text-7xl font-display mb-6 text-background tracking-[-0.035em] leading-[0.95]" style={{ fontWeight: titleWeight }}>
-                    {ctaContent.title_line_1}
-                    <br />
-                    {ctaContent.title_line_2}
-                  </h2>
-                  <p className="text-background/70 text-lg lg:text-xl mb-10 max-w-lg mx-auto text-balance">
-                    {ctaContent.subhead}
-                  </p>
-                  <Button size="lg" className="text-base font-semibold px-8 h-12 bg-primary text-primary-foreground hover:bg-primary/90" asChild>
-                    <Link href="/contact">{ctaContent.cta_label} <ArrowRight className="ml-2 w-4 h-4" /></Link>
-                  </Button>
+                  <svg width="130" height="158" viewBox="0 0 130 158" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="10" y="28" width="110" height="120" rx="16" fill="hsl(var(--card))" />
+                    <rect x="10" y="28" width="110" height="32" rx="16" fill="hsl(var(--primary))" />
+                    <rect x="10" y="44" width="110" height="16" fill="hsl(var(--primary))" />
+                    <rect x="38" y="14" width="10" height="28" rx="5" fill="hsl(var(--foreground))" />
+                    <rect x="82" y="14" width="10" height="28" rx="5" fill="hsl(var(--foreground))" />
+                    {[0, 1, 2, 3, 4].map((col) =>
+                      [0, 1, 2, 3].map((row) => (
+                        <rect
+                          key={`${col}-${row}`}
+                          x={21 + col * 19}
+                          y={72 + row * 18}
+                          width="12"
+                          height="10"
+                          rx="2.5"
+                          fill={col === 3 && row === 2 ? "hsl(var(--primary))" : "hsl(var(--border))"}
+                        />
+                      )),
+                    )}
+                    <path d="M75 100L78 103L84 96" stroke="hsl(var(--primary-foreground))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </motion.div>
               </div>
+
+              <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] bg-foreground px-6 pb-20 pt-24 lg:px-10 lg:pb-28 lg:pt-32">
+                <div className="pointer-events-none absolute -right-32 -top-40 h-[500px] w-[500px] rounded-full bg-primary/30 blur-[120px]" aria-hidden="true" />
+                <div className="pointer-events-none absolute -bottom-40 -left-32 h-[420px] w-[420px] rounded-full bg-primary/20 blur-[100px]" aria-hidden="true" />
+                <div className="pointer-events-none absolute inset-x-0 top-5 flex justify-center" aria-hidden="true">
+                  {[
+                    { x: -110, y: 20, size: 14, color: "hsl(2 100% 70%)", shape: "circle", rot: 0 },
+                    { x: -72, y: 42, size: 10, color: "hsl(48 100% 62%)", shape: "square", rot: 35 },
+                    { x: -38, y: 12, size: 16, color: "hsl(122 48% 61%)", shape: "circle", rot: 0 },
+                    { x: -18, y: 48, size: 8, color: "hsl(217 90% 63%)", shape: "square", rot: -20 },
+                    { x: 0, y: 10, size: 12, color: "hsl(319 84% 69%)", shape: "triangle", rot: 15 },
+                    { x: 22, y: 46, size: 10, color: "hsl(31 100% 63%)", shape: "circle", rot: 0 },
+                    { x: 56, y: 14, size: 14, color: "hsl(48 100% 62%)", shape: "square", rot: 50 },
+                    { x: 78, y: 38, size: 8, color: "hsl(2 100% 70%)", shape: "circle", rot: 0 },
+                    { x: 104, y: 20, size: 12, color: "hsl(122 48% 61%)", shape: "triangle", rot: -30 },
+                    { x: -132, y: 54, size: 6, color: "hsl(217 90% 63%)", shape: "circle", rot: 0 },
+                    { x: 126, y: 48, size: 10, color: "hsl(319 84% 69%)", shape: "square", rot: 22 },
+                    { x: -146, y: 28, size: 8, color: "hsl(31 100% 63%)", shape: "triangle", rot: 40 },
+                    { x: 146, y: 24, size: 12, color: "hsl(48 100% 62%)", shape: "circle", rot: 0 },
+                    { x: -54, y: 58, size: 6, color: "hsl(122 48% 61%)", shape: "square", rot: -45 },
+                  ].map((p, i) => (
+                    <motion.div
+                      key={i}
+                      className="absolute"
+                      style={{ left: `calc(50% + ${p.x}px)`, top: p.y }}
+                      initial={{ opacity: 0, scale: 0, y: 30 }}
+                      whileInView={{ opacity: 1, scale: 1, y: 0, rotate: p.rot }}
+                      viewport={{ once: true }}
+                      transition={{ delay: 0.1 + i * 0.04, duration: 0.5, type: "spring", stiffness: 250, damping: 15 }}
+                    >
+                      {p.shape === "circle" && (
+                        <div style={{ width: p.size, height: p.size, borderRadius: "50%", backgroundColor: p.color }} />
+                      )}
+                      {p.shape === "square" && (
+                        <div style={{ width: p.size, height: p.size, borderRadius: 2, backgroundColor: p.color }} />
+                      )}
+                      {p.shape === "triangle" && (
+                        <div
+                          style={{
+                            width: 0,
+                            height: 0,
+                            borderLeft: `${p.size / 2}px solid transparent`,
+                            borderRight: `${p.size / 2}px solid transparent`,
+                            borderBottom: `${p.size}px solid ${p.color}`,
+                          }}
+                        />
+                      )}
+                    </motion.div>
+                  ))}
+                </div>
+
+                <div className="relative z-10 text-center">
+                  <motion.div
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                  >
+                    <h2 className="mb-6 font-display text-4xl font-bold leading-[0.95] tracking-[-0.035em] text-background sm:text-6xl lg:text-7xl">
+                      {ctaContent.title_line_1}
+                      <br />
+                      {ctaContent.title_line_2}
+                    </h2>
+                    <p className="mx-auto mb-10 max-w-lg text-balance text-lg text-background/70 lg:text-xl">
+                      {ctaContent.subhead}
+                    </p>
+                    <Button size="lg" className="h-12 bg-primary px-8 text-base font-semibold text-primary-foreground hover:bg-primary/90" asChild>
+                      <Link href="/contact">
+                        {ctaContent.cta_label} <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  </motion.div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="py-12 px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          <Logo size="md" />
-          <p className="text-sm text-muted-foreground">© 2026 DAM Craft Events. All rights reserved.</p>
-        </div>
-      </footer>
-
-    </div>
+        </section>
+      </div>
+    </SiteLayout>
   );
 }

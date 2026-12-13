@@ -1,10 +1,4 @@
-/**
- * Single source of truth for the breadcrumb trail.
- * Both the visible <Breadcrumbs /> UI and the BreadcrumbList JSON-LD are
- * generated from `buildTrail`, so the two can never drift apart.
- */
-
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { SITE_URL } from "@/lib/site";
 
 /** Human labels for known path segments. */
 export const SEGMENT_LABELS: Record<string, string> = {
@@ -36,9 +30,6 @@ export function shortLabel(value: string) {
 /**
  * Build the full trail for a path, starting at Home.
  * Returns `[]` for the home page (no breadcrumb needed).
- *
- * @param path      Route pathname, e.g. "/work" or "/work/case-study".
- * @param leafLabel Optional override for the final crumb's label.
  */
 export function buildTrail(path: string, leafLabel?: string): Crumb[] {
   const clean = path.split(/[?#]/)[0].replace(/\/+$/, "");

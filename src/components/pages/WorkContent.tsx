@@ -1,63 +1,71 @@
 "use client";
 
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { SiteLayout, PageHero } from "@/components/site/SiteLayout";
 import { Button } from "@/components/ui/button";
-import eventSummit from "@/assets/event-vibe-coding-summit.jpg";
-import eventStartup from "@/assets/event-startup-weekend.jpg";
-import eventJam from "@/assets/event-late-night-jam.jpg";
-import eventHackathon from "@/assets/event-hackathon-ai.jpg";
-import eventChill from "@/assets/event-chill-code-workshop.jpg";
-import eventRetro from "@/assets/event-retrohack.jpg";
+import siteHero from "@/assets/site-hero.jpg";
+import eventProductLaunch from "@/assets/event-product-launch.jpg";
+import eventBrandActivation from "@/assets/event-brand-activation.jpg";
+import eventDealerAwards from "@/assets/event-dealer-awards.jpg";
+import eventLaunchRoadshow from "@/assets/event-launch-roadshow.jpg";
+import eventCorporateAnnual from "@/assets/event-corporate-annual.jpg";
 
-const projects = [
+const projects: {
+  img: StaticImageData;
+  title: string;
+  category: string;
+  location: string;
+  body: string;
+  result: string;
+}[] = [
   {
-    img: eventSummit.src,
-    title: "Aurora Summit 2026",
-    category: "Conference",
+    img: siteHero,
+    title: "National dealer conference",
+    category: "Dealer Event",
     location: "Bengaluru",
-    body: "A two-day, three-stage summit for 1,200 delegates — stage design, run-of-show and full production crew.",
-    result: "Zero schedule overruns across 42 sessions.",
+    body: "A multi-day dealer conference with full event production — stage setup, branding, signage, coordination, and on-ground operations.",
+    result: "End-to-end execution across all sessions.",
   },
   {
-    img: eventStartup.src,
-    title: "Northbrook Launch",
-    category: "Brand experience",
+    img: eventProductLaunch,
+    title: "New model launch",
+    category: "Product Launch",
     location: "Mumbai",
-    body: "A product launch built inside a working warehouse, complete with fabricated set and press lounge.",
-    result: "310 attendees, 26 press pickups.",
+    body: "A product launch event for a new automotive model — from venue setup and branded production elements to on-ground coordination.",
+    result: "Seamless launch-day execution.",
   },
   {
-    img: eventJam.src,
-    title: "Midnight Sessions",
-    category: "Live event",
-    location: "Goa",
-    body: "An after-dark music series with rotating artists, beachfront staging and licensed bar programme.",
-    result: "Sold out four nights running.",
+    img: eventBrandActivation,
+    title: "Regional brand activation",
+    category: "Brand Activation",
+    location: "Chennai",
+    body: "A multi-location brand activation with custom fabrication, signage, vinyls, and coordinated on-ground setup.",
+    result: "Delivered across all locations on schedule.",
   },
   {
-    img: eventHackathon.src,
-    title: "Build Weekend",
-    category: "Community",
+    img: eventDealerAwards,
+    title: "Dealer meet & awards",
+    category: "Dealer Event",
     location: "Hyderabad",
-    body: "A 48-hour hackathon with catering, overnight logistics and a judged showcase finale.",
-    result: "Hosted 380 makers across 71 teams.",
+    body: "An annual dealer meet with awards ceremony — event production including trophies, displays, branding, and full coordination.",
+    result: "Complete event managed from brief to delivery.",
   },
   {
-    img: eventChill.src,
-    title: "The Slow Workshop",
-    category: "Workshop series",
+    img: eventLaunchRoadshow,
+    title: "Scooter launch roadshow",
+    category: "Product Launch",
     location: "Pune",
-    body: "An intimate maker workshop series designed around small rooms, good light and slower schedules.",
-    result: "Ran monthly for a full year.",
+    body: "A multi-city product launch roadshow for a new scooter — setup, branding materials, leaflets, and on-ground execution at each stop.",
+    result: "Consistent execution across all cities.",
   },
   {
-    img: eventRetro.src,
-    title: "Retro Night",
-    category: "Corporate party",
+    img: eventCorporateAnnual,
+    title: "Corporate annual event",
+    category: "Corporate Event",
     location: "Delhi",
-    body: "A company anniversary staged as a full retro arcade, from signage to soundtrack.",
-    result: "Highest-rated internal event of the year.",
+    body: "A corporate annual event with end-to-end event management — planning, vendor coordination, branding, production, and on-ground crew.",
+    result: "Executed on time and on brief.",
   },
 ];
 
@@ -65,8 +73,8 @@ export default function Work() {
   return (
     <SiteLayout>
       <PageHero
-        title="A few events we are proud of"
-        description="Different budgets, different crowds, same obsession with the details nobody is supposed to notice."
+        title="Events we have delivered"
+        description="Product launches, dealer events, brand activations, and corporate events — planned, produced, and executed end-to-end."
       />
 
       <section className="mx-auto max-w-6xl px-5 py-20">
@@ -78,12 +86,13 @@ export default function Work() {
                 i % 2 === 1 ? "md:[&>figure]:order-2" : ""
               }`}
             >
-              <figure className="overflow-hidden rounded-2xl">
-                <img
+              <figure className="relative h-64 w-full overflow-hidden rounded-2xl md:h-80">
+                <Image
                   src={p.img}
                   alt={`${p.title} — ${p.category} in ${p.location}`}
-                  loading="lazy"
-                  className="h-64 w-full object-cover md:h-80"
+                  fill
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  className="object-cover"
                 />
               </figure>
               <div>
@@ -106,7 +115,7 @@ export default function Work() {
       <section className="border-t border-border/60 bg-secondary/40">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-5 py-16 text-center">
           <h2 className="text-3xl font-bold tracking-tight text-foreground">
-            Your event could be next
+            Let&apos;s plan your next event
           </h2>
           <Button asChild size="lg" className="rounded-full px-8">
             <Link href="/contact">Tell us about it</Link>

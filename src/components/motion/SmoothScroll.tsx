@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
 /**
- * Mounts Lenis smooth-scrolling globally (including dashboard).
+ * Mounts Lenis smooth-scrolling globally.
  * Disabled when the user prefers reduced motion.
  */
 export function SmoothScroll() {
   const pathname = usePathname();
+  const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -22,6 +23,7 @@ export function SmoothScroll() {
       wheelMultiplier: 1,
       touchMultiplier: 1.4,
     });
+    lenisRef.current = lenis;
 
     let raf = 0;
     const tick = (time: number) => {
@@ -33,12 +35,17 @@ export function SmoothScroll() {
     return () => {
       cancelAnimationFrame(raf);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
 
-  // Reset scroll on every public route change (Lenis-aware).
+  // Reset scroll on every route change (Lenis-aware).
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
   }, [pathname]);
 
   return null;

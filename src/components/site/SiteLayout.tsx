@@ -6,24 +6,26 @@ import { Mail, Phone, MapPin, ChevronRight } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { FloatingNav, NAV_ITEMS } from "@/components/site/FloatingNav";
 import { buildTrail } from "@/lib/breadcrumbs";
-
+import { CONTACT_INFO } from "@/lib/site";
 
 function SiteFooter() {
+  const phoneHref = `tel:${CONTACT_INFO.phone.replace(/[^+\d]/g, "")}`;
+
   return (
     <footer className="border-t border-border/60 bg-card">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-4">
         <div className="md:col-span-2">
-          <Logo size="sm" />
+          <Logo size="md" />
           <p className="prose-readable mt-4 text-sm text-muted-foreground">
-            A full-service event design and production studio. We craft weddings, brand
-            launches and conferences that people actually remember.
+            An event management and production company. From product launches and dealer events
+            to brand activations — one team from brief to execution.
           </p>
         </div>
 
         <div>
           <h3 className="text-sm font-semibold text-foreground">Explore</h3>
           <ul className="mt-4 space-y-2.5">
-            {NAV_ITEMS.map((item) => (
+            {[...NAV_ITEMS, { to: "/contact", label: "Contact" }].map((item) => (
               <li key={item.to}>
                 <Link
                   href={item.to}
@@ -40,16 +42,23 @@ function SiteFooter() {
           <h3 className="text-sm font-semibold text-foreground">Get in touch</h3>
           <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
             <li className="flex items-center gap-2.5">
-              <Mail className="h-4 w-4 text-primary" aria-hidden="true" />
-              hello@damcraftevents.com
+              <Mail className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <a
+                href={`mailto:${CONTACT_INFO.email}`}
+                className="transition-colors hover:text-primary"
+              >
+                {CONTACT_INFO.email}
+              </a>
             </li>
             <li className="flex items-center gap-2.5">
-              <Phone className="h-4 w-4 text-primary" aria-hidden="true" />
-              +91 98000 12345
+              <Phone className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <a href={phoneHref} className="transition-colors hover:text-primary">
+                {CONTACT_INFO.phone}
+              </a>
             </li>
             <li className="flex items-center gap-2.5">
-              <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-              Bengaluru, India
+              <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <span>{CONTACT_INFO.city}</span>
             </li>
           </ul>
         </div>
@@ -62,12 +71,17 @@ function SiteFooter() {
   );
 }
 
-export function SiteLayout({ children }: { children: React.ReactNode }) {
+export function SiteLayout({
+  children,
+  withNavSpacer = true,
+}: {
+  children: React.ReactNode;
+  withNavSpacer?: boolean;
+}) {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <FloatingNav />
-      {/* spacer so fixed floating nav never covers content */}
-      <div className="h-20" aria-hidden="true" />
+      {withNavSpacer && <div className="h-20" aria-hidden="true" />}
       <main className="flex-1">{children}</main>
       <SiteFooter />
     </div>

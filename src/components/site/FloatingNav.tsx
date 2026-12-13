@@ -32,8 +32,6 @@ function ThemeToggle({ onToggled }: { onToggled?: () => void }) {
       aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
       title={`Switch to ${isDark ? "light" : "dark"} theme`}
       onClick={() => {
-        // next-themes persists this choice to localStorage (key: app-theme),
-        // so it overrides the system preference on future visits.
         setTheme(isDark ? "light" : "dark");
         onToggled?.();
       }}
@@ -54,9 +52,6 @@ export function FloatingNav() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
 
-
-
-  // Close on route change
   useEffect(() => setOpen(false), [pathname]);
 
   const closeAndRefocus = useCallback(() => {
@@ -64,7 +59,6 @@ export function FloatingNav() {
     triggerRef.current?.focus();
   }, []);
 
-  // Focus management + trap + escape
   useEffect(() => {
     if (!open) return;
     const panel = panelRef.current;
@@ -101,16 +95,13 @@ export function FloatingNav() {
   return (
     <header className="fixed left-1/2 top-3 z-50 w-[95%] max-w-[1180px] -translate-x-1/2">
       <div
-        className="flex h-16 items-center justify-between rounded-2xl border border-border/60 bg-background/70 px-4 shadow-[0_8px_30px_rgba(0,0,0,0.08)] backdrop-blur-2xl transition-all duration-300 sm:px-5"
+        className="flex h-16 items-center justify-between rounded-2xl border border-border/60 bg-background/70 px-4 shadow-[0_8px_30px_rgba(0,0,0,0.08)] backdrop-blur-2xl transition-all duration-300 sm:px-5 lg:grid lg:grid-cols-[1fr_auto_1fr]"
       >
-
-        {/* Left — logo */}
-        <Link href="/" aria-label="DAM Craft Events home" className="shrink-0">
-          <Logo size="sm" />
+        <Link href="/" className="inline-flex shrink-0 items-center justify-self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Logo size="sm" priority />
         </Link>
 
-        {/* Center — links */}
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-1 justify-self-center lg:flex" aria-label="Main">
           {NAV_ITEMS.map((item) => {
             const isActive = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
             return (
@@ -129,8 +120,7 @@ export function FloatingNav() {
           })}
         </nav>
 
-        {/* Right — controls */}
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2 justify-self-end lg:flex">
           <ThemeToggle />
           <Button asChild size="sm" className="rounded-full px-5">
             <Link href="/contact">
@@ -139,14 +129,13 @@ export function FloatingNav() {
           </Button>
         </div>
 
-        {/* Mobile — hamburger */}
         <button
           ref={triggerRef}
           type="button"
           className="inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
           aria-label={open ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={open}
-          aria-haspopup="menu"
+          aria-haspopup="dialog"
           aria-controls="mobile-nav-panel"
           onClick={() => setOpen((v) => !v)}
         >
@@ -154,7 +143,6 @@ export function FloatingNav() {
         </button>
       </div>
 
-      {/* Mobile dropdown */}
       <AnimatePresence>
         {open && (
           <motion.div

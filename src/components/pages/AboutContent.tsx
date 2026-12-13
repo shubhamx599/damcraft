@@ -1,5 +1,6 @@
 "use client";
 
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { Heart, Compass, ShieldCheck } from "lucide-react";
 import { SiteLayout, PageHero } from "@/components/site/SiteLayout";
@@ -12,42 +13,43 @@ import heroImage from "@/assets/site-hero.jpg";
 const values = [
   {
     icon: Heart,
-    title: "Craft over spectacle",
-    body: "We would rather nail ten details than chase one gimmick nobody remembers by Monday.",
+    title: "Detail-driven execution",
+    body: "Every element tracked, every vendor coordinated, every detail accounted for.",
   },
   {
     icon: Compass,
-    title: "Honest budgets",
-    body: "You see real numbers early. No surprise line items in the final invoice.",
+    title: "One team, start to finish",
+    body: "Planning, production, and execution under one roof — no handoffs, no gaps.",
   },
   {
     icon: ShieldCheck,
-    title: "Calm on the day",
-    body: "Contingency plans for weather, vendors and timing — so the room never feels the wobble.",
+    title: "Reliable delivery",
+    body: "Structured timelines, clear coordination, and on-ground teams that deliver.",
   },
 ];
 
-const team = [
-  { img: avatarSarah.src, name: "Divya A. Menon", role: "Founder & Creative Director" },
-  { img: avatarMarcus.src, name: "Arjun Rao", role: "Head of Production" },
-  { img: avatarPriya.src, name: "Meera Iyer", role: "Design & Styling Lead" },
+const team: { img: StaticImageData; name: string; role: string }[] = [
+  { img: avatarSarah, name: "Divya A. Menon", role: "Founder & Director" },
+  { img: avatarMarcus, name: "Arjun Rao", role: "Head of Production" },
+  { img: avatarPriya, name: "Meera Iyer", role: "Operations Lead" },
 ];
 
 export default function About() {
   return (
     <SiteLayout>
       <PageHero
-        title="A small studio with a very long checklist"
-        description="DAM Craft Events started in 2014 with one wedding, a borrowed van and a spreadsheet. Twelve years later the spreadsheet is better."
+        title="From brief to execution, one team handles the details"
+        description="DAM Craft Events is an event management and event production company that turns event briefs into fully executed events."
       />
 
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-2">
-        <figure className="overflow-hidden rounded-2xl">
-          <img
-            src={heroImage.src}
-            alt="A DAM Craft Events reception set at dusk"
-            loading="lazy"
-            className="h-80 w-full object-cover md:h-[26rem]"
+        <figure className="relative h-80 w-full overflow-hidden rounded-2xl md:h-[26rem]">
+          <Image
+            src={heroImage}
+            alt="A DAM Craft Events event setup"
+            fill
+            sizes="(min-width: 768px) 50vw, 100vw"
+            className="object-cover"
           />
         </figure>
         <div>
@@ -56,18 +58,18 @@ export default function About() {
           </h2>
           <div className="prose-readable mt-5 space-y-4 text-muted-foreground">
             <p>
-              We began as a two-person styling outfit doing weekend weddings, and grew into a
-              full production studio because clients kept asking us to handle the parts nobody
-              enjoys — vendors, permits, timelines, load-in.
+              DAM Craft Events works with brands and their dealer networks to plan, produce,
+              and execute events — from product launches and dealer meets to brand activations
+              and corporate events.
             </p>
             <p>
-              Today the team runs celebrations, brand launches and multi-track conferences
-              across India. We still work in small crews, we still walk every venue before we
-              quote, and we still answer our own phones.
+              We handle the full process: planning, vendor coordination, branding, fabrication,
+              signage, print materials, setup, and on-ground execution. One team takes the
+              brief and delivers the event.
             </p>
             <p>
-              What has not changed: the belief that a good event feels effortless to everyone
-              except the people who built it.
+              Our focus is on reliable, detail-driven execution — making sure every element
+              comes together on time and on brief.
             </p>
           </div>
         </div>
@@ -76,7 +78,7 @@ export default function About() {
       <section className="border-y border-border/60 bg-secondary/40">
         <div className="mx-auto max-w-6xl px-5 py-20">
           <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-            What we stand on
+            What drives us
           </h2>
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {values.map((v) => (
@@ -94,16 +96,17 @@ export default function About() {
 
       <section className="mx-auto max-w-6xl px-5 py-20">
         <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-          The people you will actually work with
+          The team behind the events
         </h2>
         <div className="mt-12 grid gap-8 sm:grid-cols-2 md:grid-cols-3">
           {team.map((m) => (
             <article key={m.name} className="text-center">
-              <img
+              <Image
                 src={m.img}
                 alt={m.name}
-                loading="lazy"
-                className="mx-auto h-32 w-32 rounded-full object-cover"
+                width={128}
+                height={128}
+                className="mx-auto h-32 w-32 rounded-full object-cover object-top"
               />
               <h3 className="mt-5 font-semibold text-foreground">{m.name}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{m.role}</p>
@@ -115,7 +118,7 @@ export default function About() {
       <section className="bg-primary">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-5 py-16 text-center">
           <h2 className="text-3xl font-bold tracking-tight text-primary-foreground">
-            Let's build something worth remembering
+            Let&apos;s plan your next event
           </h2>
           <Button asChild size="lg" variant="secondary" className="rounded-full px-8">
             <Link href="/contact">Get in touch</Link>
